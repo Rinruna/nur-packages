@@ -1,0 +1,55 @@
+{
+  description = "Rinruna's NUR packages";
+
+  nixConfig = {
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
+
+    extra-substituters = [
+      "https://rinruna.cachix.org"
+      "https://nix-community.cachix.org"
+    ];
+
+    extra-trusted-public-keys = [
+      "rinruna.cachix.org-1:6hJ7u0tZlBZfspUXFRflUOgu2gGOYu+3MLD6fZodKaI="
+      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+    ];
+  };
+
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+
+  inputs.nvfetcher = {
+    url = "github:berberman/nvfetcher/0.8.1";
+    inputs.nixpkgs.follows = "nixpkgs";
+    inputs.flake-compat.follows = "";
+  };
+
+  outputs = { self, nixpkgs, nvfetcher }:
+    let
+      systems = [ "x86_64-linux" ];
+      forAllSystems = nixpkgs.lib.genAttrs systems;
+    in
+    {
+      legacyPackages = forAllSystems (system: import ./default.nix {
+        pkgs = import nixpkgs { inherit system; };
+      });
+
+      packages = forAllSystems (system:
+        nixpkgs.lib.filterAttrs (_: value: nixpkgs.lib.isDerivation value)
+          self.legacyPackages.${system});
+
+      apps = forAllSystems (system: {
+        nvfetcher-bin = {
+          type = "app";
+          program = "${nvfetcher.packages.${system}.default}/bin/nvfetcher";
+          meta.description = "nvfetcher source updater";
+        };
+      });
+
+      overlays.default = import ./overlay.nix;
+
+      nixosModules.honk = ./modules/honk.nix;
+    };
+}
