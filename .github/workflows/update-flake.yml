@@ -3,8 +3,10 @@ name: Update Flake
 on:
   workflow_dispatch:
   schedule:
-    # Weekly on Monday, at an off-peak minute to avoid the top-of-hour rush.
-    - cron: "17 3 * * 1"
+    # Monday 04:00 CST, before the daily package sync at 05:00 CST, so
+    # package PRs are rebuilt against the fresh nixpkgs only once.
+    - cron: "0 4 * * 1"
+      timezone: "Asia/Shanghai"
   push:
     paths:
       - ".github/workflows/update-flake.yml"
