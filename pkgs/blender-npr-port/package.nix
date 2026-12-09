@@ -74,6 +74,11 @@ blender.overrideAttrs (finalAttrs: prevAttrs: {
   ++ lib.optionals stdenv.hostPlatform.isLinux [
     # Wayland app_id must match the renamed .desktop file.
     (lib.cmakeFeature "WITH_GHOST_WAYLAND_APP_ID" "blender-npr-port")
+  ]
+  ++ lib.optionals stdenv.hostPlatform.isDarwin [
+    # The builder may default to x86_64; pin the native architecture.
+    (lib.cmakeFeature "CMAKE_OSX_ARCHITECTURES" stdenv.hostPlatform.darwinArch)
+    (lib.cmakeFeature "CMAKE_OSX_DEPLOYMENT_TARGET" stdenv.hostPlatform.darwinMinVersion)
   ];
 
   postPatch = (prevAttrs.postPatch or "")

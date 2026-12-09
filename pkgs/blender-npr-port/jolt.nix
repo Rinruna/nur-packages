@@ -77,6 +77,11 @@ stdenv.mkDerivation (finalAttrs: {
     (lib.cmakeBool "USE_TZCNT" false)
     (lib.cmakeBool "USE_F16C" false)
     (lib.cmakeBool "USE_FMADD" false)
+  ]
+  ++ lib.optionals stdenv.hostPlatform.isDarwin [
+    # Keep the library the same architecture as the rest of the closure.
+    (lib.cmakeFeature "CMAKE_OSX_ARCHITECTURES" stdenv.hostPlatform.darwinArch)
+    (lib.cmakeFeature "CMAKE_OSX_DEPLOYMENT_TARGET" stdenv.hostPlatform.darwinMinVersion)
   ];
 
   meta = {

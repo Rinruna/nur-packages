@@ -71,6 +71,12 @@ stdenv.mkDerivation (finalAttrs: {
 
     # The pinned main snapshot does not build with C++20 yet.
     (lib.cmakeFeature "CMAKE_CXX_STANDARD" "17")
+  ]
+  ++ lib.optionals stdenv.hostPlatform.isDarwin [
+    # CMake may inherit an x86_64 host default from the builder; pin the
+    # target so the dylib matches the rest of the Darwin closure.
+    (lib.cmakeFeature "CMAKE_OSX_ARCHITECTURES" stdenv.hostPlatform.darwinArch)
+    (lib.cmakeFeature "CMAKE_OSX_DEPLOYMENT_TARGET" stdenv.hostPlatform.darwinMinVersion)
   ];
 
   meta = {
