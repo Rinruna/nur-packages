@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - multi-platform
     paths:
       - "**.nix"
       - "**.sh"
@@ -17,7 +16,7 @@ on:
       - "_sources/**"
       - "modules/**"
       - "pkgs/**"
-      - ".github/workflows/**"
+      - ".github/workflows/build.yml"
   pull_request:
     branches:
       - main
