@@ -23,7 +23,7 @@ jobs:
       units: ${{ steps.units.outputs.units }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           persist-credentials: false
 
@@ -56,7 +56,7 @@ jobs:
       cancel-in-progress: true
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           persist-credentials: false
 
@@ -72,7 +72,7 @@ jobs:
           git add .
 
       - name: Create Pull Request
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           # PAT: lets this PR trigger the pull_request workflow.
           token: ${{ secrets.GH_TOKEN_FOR_UPDATES }}
