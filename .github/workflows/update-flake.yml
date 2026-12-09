@@ -11,7 +11,6 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 concurrency:
   group: update-flake
@@ -24,7 +23,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
         with:
-          persist-credentials: false
+          # PAT: a push made with GITHUB_TOKEN does not trigger Build.
+          token: ${{ secrets.GH_TOKEN_FOR_UPDATES }}
 
       - name: Install Nix
         uses: nixbuild/nix-quick-install-action@v36
@@ -35,13 +35,21 @@ jobs:
       - name: Update flake.lock
         run: nix flake update --accept-flake-config
 
-      - name: Create Pull Request
-        uses: peter-evans/create-pull-request@v8
-        with:
-          # PAT: lets the PR trigger the Build workflow.
-          token: ${{ secrets.GH_TOKEN_FOR_UPDATES }}
-          commit-message: Update flake.lock
-          branch: ci/update-flake
-          delete-branch: true
-          title: Update flake.lock
-          labels: dependencies
+      # Cheap guard: fail before pushing if the new nixpkgs no longer
+      # evaluates. The full build still runs afterwards on main.
+      - name: Check evaluation
+        run: >
+          nix eval --raw .#ciJobs.x86_64-linux
+          --apply 'jobs: builtins.concatStringsSep " " (builtins.attrNames jobs)'
+
+      - name: Commit and push
+        run: |
+          if git diff --quiet -- flake.lock; then
+            echo "flake.lock is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add flake.lock
+          git commit -m "flake: update $(date -u +%Y-%m-%d)"
+          git push
