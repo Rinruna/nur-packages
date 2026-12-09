@@ -21,6 +21,8 @@ if [[ $force != true && -f $src_info && -f $deps_info && $(jq -r '.rev // empty'
 	exit 0
 fi
 
+# The hash excludes submodules: upstream sets "update = none" for all of them
+# and the nixpkgs build uses system libraries, matching package.nix.
 prefetch=$(nix-prefetch-git --fetch-lfs --url "$repo" --rev "$rev")
 hash=$(jq -r '.hash' <<<"$prefetch")
 date=$(jq -r '.date[0:10]' <<<"$prefetch")

@@ -13,10 +13,14 @@ let
   deps = lib.importJSON ./deps-info.json;
   revShort = builtins.substring 0 12 info.rev;
 
+  # Upstream marks every submodule as "update = none" and nixpkgs builds
+  # against system libraries, so skip them. This also keeps the source hash
+  # stable across Nix versions that treat "update = none" differently.
   src = fetchgit {
     url = "https://github.com/bb-yi/blender";
     rev = info.rev;
     fetchLFS = true;
+    fetchSubmodules = false;
     hash = info.hash;
   };
 
