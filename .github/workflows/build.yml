@@ -9,7 +9,8 @@ on:
       - "**.sh"
       - "**.json"
       - "**.toml"
-      - "**.lock"
+      # flake.lock is only eval-checked by update-flake; the next package
+      # sync PR runs the single full build against the new nixpkgs.
       - "**.patch"
       - "_scripts/**"
       - "_sources/**"
