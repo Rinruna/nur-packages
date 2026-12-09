@@ -1,19 +1,16 @@
 # Upstream publishes only prereleases, so /releases/latest returns 404.
-[honk-core]
-fetch.url = "https://github.com/daeuniverse/honk/releases/download/v$ver/honk-core-v$ver-x86_64-unknown-linux-musl-full.tar.gz"
-src.cmd = '''curl -fsSL 'https://api.github.com/repos/daeuniverse/honk/releases?per_page=1' | sed -n 's/.*"tag_name": *"v\([^"]*\)".*/\1/p' | head -n1'''
-
-# Upstream publishes only prereleases, so /releases/latest returns 404.
 [nexacl]
 fetch.url = "https://github.com/Nexa-MC/NexaCL/releases/download/v$ver/Nexa-$ver-linux-x64.portable.tar.gz"
 src.cmd = '''curl -fsSL 'https://api.github.com/repos/Nexa-MC/NexaCL/releases?per_page=1' | sed -n 's/.*"tag_name": *"v\([^"]*\)".*/\1/p' | head -n1'''
 
-[open-orpheus]
-fetch.url = "https://github.com/YUCLing/open-orpheus/releases/download/v$ver/open-orpheus_$ver-1_amd64.deb"
-src.github = "YUCLing/open-orpheus"
-src.prefix = "v"
-
 [jmcomic-qt]
 src.github = "tonquer/JMComic-qt"
 src.prefix = "v"
-fetch.url = "https://github.com/tonquer/JMComic-qt/releases/download/v$ver/jmcomic_v$ver_ubuntu_amd64.deb"
+fetch.url = "https://github.com/tonquer/JMComic-qt/archive/refs/tags/v$ver.tar.gz"
+
+# Tracks the latest GitHub release tag.
+[open-orpheus]
+cargo_lock = ["Cargo.lock"]
+fetch.github = "YUCLing/open-orpheus"
+git.fetchSubmodules = true
+src.github = "YUCLing/open-orpheus"

@@ -33,7 +33,11 @@
     in
     {
       legacyPackages = forAllSystems (system: import ./default.nix {
-        pkgs = import nixpkgs { inherit system; };
+        # blender-npr-port depends on the non-free NVIDIA DLSS SDK.
+        pkgs = import nixpkgs {
+          inherit system;
+          config.allowUnfree = true;
+        };
       });
 
       packages = forAllSystems (system:

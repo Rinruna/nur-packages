@@ -6,20 +6,12 @@
   dockerTools,
 }:
 {
-  honk-core = {
-    pname = "honk-core";
-    version = "0.1.0-beta.7";
-    src = fetchurl {
-      url = "https://github.com/daeuniverse/honk/releases/download/v0.1.0-beta.7/honk-core-v0.1.0-beta.7-x86_64-unknown-linux-musl-full.tar.gz";
-      sha256 = "sha256-nz0iSo3OOPfhUcYUB6tu3bPHoYJ18T6zdDMCsaEgxmw=";
-    };
-  };
   jmcomic-qt = {
     pname = "jmcomic-qt";
     version = "1.3.8";
     src = fetchurl {
-      url = "https://github.com/tonquer/JMComic-qt/releases/download/v1.3.8/jmcomic_v1.3.8_ubuntu_amd64.deb";
-      sha256 = "sha256-7Nok2qa2yrGfiOQPre96TzCqu15UFnO052CX8YTafeM=";
+      url = "https://github.com/tonquer/JMComic-qt/archive/refs/tags/v1.3.8.tar.gz";
+      sha256 = "sha256-yroRVz8uUZjH9XtHal82Rg78hD3agXEWT1kQ2MNhW5U=";
     };
   };
   nexacl = {
@@ -32,10 +24,21 @@
   };
   open-orpheus = {
     pname = "open-orpheus";
-    version = "0.22.0";
-    src = fetchurl {
-      url = "https://github.com/YUCLing/open-orpheus/releases/download/v0.22.0/open-orpheus_0.22.0-1_amd64.deb";
-      sha256 = "sha256-b7JYJW/GQpsbJ4D+S7Pmze+594xiNAa5A1D81ae6LTk=";
+    version = "v0.22.0";
+    src = fetchFromGitHub {
+      owner = "YUCLing";
+      repo = "open-orpheus";
+      rev = "v0.22.0";
+      fetchSubmodules = true;
+      sha256 = "sha256-O8QBjtiWhC7kfNqyxEyQL6Wkoz0/l7Tz0R8mfA6NA/o=";
+    };
+    cargoLock."Cargo.lock" = {
+      lockFile = ./. + "/sha256-O8QBjtiWhC7kfNqyxEyQL6Wkoz0_l7Tz0R8mfA6NA_o=/Cargo.lock";
+      outputHashes = {
+        "font-kit-0.14.3" = "sha256-1/5w7y6XhNNg7jRZmJazM188v6vWkdYHn+94WqmJpMg=";
+        "freetype-sys-0.23.0" = "sha256-erVVW/EX4ijAR5vIXLAAO4CE+PU9t3qGPj1Mp7/EV9I=";
+        "avs3a-0.1.0" = "sha256-OcI39YMDhcBpP6Tij11rATcKtp+mVrXHsjy8gRSm3eI=";
+      };
     };
   };
 }

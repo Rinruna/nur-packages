@@ -71,7 +71,12 @@ if [[ -s $plan_dir/sources.txt ]]; then
 	if [[ $# -gt 0 ]]; then
 		keep_old=(--keep-old)
 	fi
-	nix run -L .#nvfetcher-bin -- "${keep_old[@]}" --filter "^($filter)$"
+	# Optional nvchecker keyfile for authenticated GitHub API calls.
+	keyfile=()
+	if [[ -n ${NVCHECKER_KEYFILE-} ]]; then
+		keyfile=(-k "$NVCHECKER_KEYFILE")
+	fi
+	nix run -L .#nvfetcher-bin -- "${keyfile[@]}" "${keep_old[@]}" --filter "^($filter)$"
 	_scripts/prune-sources.sh
 fi
 
