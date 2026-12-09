@@ -6,6 +6,7 @@
   callPackage,
   fetchgit,
   ktx-tools,
+  stdenv,
 }:
 
 let
@@ -28,8 +29,10 @@ let
   jolt = callPackage ./jolt.nix { };
 
   # Cycles' DLSS denoiser needs NVIDIA's NGX SDK headers at build time.
-  # The SDK is non-free, so building this package requires allowUnfree.
-  dlss-sdk = callPackage ./dlss-sdk.nix { };
+  # The SDK is non-free and only ships x86_64 Linux libraries, so other
+  # platforms build without DLSS.
+  dlssSupport = stdenv.hostPlatform.isLinux && stdenv.hostPlatform.isx86_64;
+  dlss-sdk = if dlssSupport then callPackage ./dlss-sdk.nix { } else null;
 
   # Blender 5.3 needs the OpenTimelineIO main snapshot, not nixpkgs' release.
   otio = callPackage ./otio.nix { blenderSrc = src; };
@@ -57,29 +60,35 @@ blender.overrideAttrs (finalAttrs: prevAttrs: {
   cmakeFlags = (prevAttrs.cmakeFlags or [ ]) ++ [
     (lib.cmakeFeature "Jolt_DIR" "${jolt}/lib/cmake/Jolt")
     # Cycles DLSS denoising; CUDA is loaded dynamically through cuew.
+    (lib.cmakeBool "WITH_DLSS" dlssSupport)
+  ]
+  ++ lib.optionals dlssSupport [
     (lib.cmakeFeature "DLSS_SDK_ROOT" "${dlss-sdk}")
-    (lib.cmakeBool "WITH_DLSS" true)
+  ]
+  ++ lib.optionals stdenv.hostPlatform.isLinux [
     # Wayland app_id must match the renamed .desktop file.
     (lib.cmakeFeature "WITH_GHOST_WAYLAND_APP_ID" "blender-npr-port")
   ];
 
-  postPatch = (prevAttrs.postPatch or "") + ''
-    # X11 WM_CLASS is hardcoded upstream; rename it to match the .desktop file.
-    substituteInPlace intern/ghost/intern/GHOST_SystemX11.hh \
-      --replace-fail '#  define GHOST_X11_RES_NAME "Blender"' '#  define GHOST_X11_RES_NAME "BlenderNPRPort"' \
-      --replace-fail '#  define GHOST_X11_RES_CLASS "Blender"' '#  define GHOST_X11_RES_CLASS "BlenderNPRPort"'
+  postPatch = (prevAttrs.postPatch or "")
+    + lib.optionalString stdenv.hostPlatform.isLinux ''
+      # X11 WM_CLASS is hardcoded upstream; rename it to match the .desktop file.
+      substituteInPlace intern/ghost/intern/GHOST_SystemX11.hh \
+        --replace-fail '#  define GHOST_X11_RES_NAME "Blender"' '#  define GHOST_X11_RES_NAME "BlenderNPRPort"' \
+        --replace-fail '#  define GHOST_X11_RES_CLASS "Blender"' '#  define GHOST_X11_RES_CLASS "BlenderNPRPort"'
+    ''
+    + ''
+      # nixpkgs builds with WITH_BUILDINFO disabled, but the NPR port UI still
+      # references the buildinfo symbols. Provide them from the fork metadata.
+      {
+        echo '/* Generated for builds without WITH_BUILDINFO. */'
+        echo 'char build_hash[] = "${revShort}";'
+        echo 'char build_date[] = "${info.date}";'
+        echo 'char build_time[] = "00:00:00";'
+      } > source/creator/buildinfo_stub.c
 
-    # nixpkgs builds with WITH_BUILDINFO disabled, but the NPR port UI still
-    # references the buildinfo symbols. Provide them from the fork metadata.
-    {
-      echo '/* Generated for builds without WITH_BUILDINFO. */'
-      echo 'char build_hash[] = "${revShort}";'
-      echo 'char build_date[] = "${info.date}";'
-      echo 'char build_time[] = "00:00:00";'
-    } > source/creator/buildinfo_stub.c
-
-    substituteInPlace source/creator/CMakeLists.txt \
-      --replace-fail '  add_library(buildinfoobj OBJECT buildinfo.c)
+      substituteInPlace source/creator/CMakeLists.txt \
+        --replace-fail '  add_library(buildinfoobj OBJECT buildinfo.c)
   add_dependencies(buildinfoobj buildinfo)
 endif()' '  add_library(buildinfoobj OBJECT buildinfo.c)
   add_dependencies(buildinfoobj buildinfo)
@@ -88,36 +97,49 @@ else()
     buildinfo_stub.c
   )
 endif()'
-  '';
+    '';
 
   # Rename the binary and desktop metadata so this can coexist with upstream Blender.
-  postFixup = (prevAttrs.postFixup or "") + ''
-    mv $out/bin/blender $out/bin/blender-npr-port
+  postFixup = (prevAttrs.postFixup or "")
+    + lib.optionalString stdenv.hostPlatform.isLinux ''
+      mv $out/bin/blender $out/bin/blender-npr-port
 
-    mv $out/share/applications/blender.desktop \
-      $out/share/applications/blender-npr-port.desktop
-    substituteInPlace $out/share/applications/blender-npr-port.desktop \
-      --replace-fail 'Name=Blender' 'Name=Blender NPR Port' \
-      --replace-fail 'Exec=blender %f' 'Exec=blender-npr-port %f' \
-      --replace-fail 'Icon=blender' 'Icon=blender-npr-port' \
-      --replace-fail 'StartupWMClass=Blender' 'StartupWMClass=BlenderNPRPort'
+      mv $out/share/applications/blender.desktop \
+        $out/share/applications/blender-npr-port.desktop
+      substituteInPlace $out/share/applications/blender-npr-port.desktop \
+        --replace-fail 'Name=Blender' 'Name=Blender NPR Port' \
+        --replace-fail 'Exec=blender %f' 'Exec=blender-npr-port %f' \
+        --replace-fail 'Icon=blender' 'Icon=blender-npr-port' \
+        --replace-fail 'StartupWMClass=Blender' 'StartupWMClass=BlenderNPRPort'
 
-    mv $out/share/metainfo/org.blender.Blender.metainfo.xml \
-      $out/share/metainfo/io.github.bb_yi.BlenderNPRPort.metainfo.xml
-    substituteInPlace $out/share/metainfo/io.github.bb_yi.BlenderNPRPort.metainfo.xml \
-      --replace-fail '<id>org.blender.Blender</id>' '<id>io.github.bb_yi.BlenderNPRPort</id>' \
-      --replace-fail '<launchable type="desktop-id">blender.desktop</launchable>' \
-      '<launchable type="desktop-id">blender-npr-port.desktop</launchable>' \
-      --replace-fail '<name>Blender</name>' '<name>Blender NPR Port</name>'
+      mv $out/share/metainfo/org.blender.Blender.metainfo.xml \
+        $out/share/metainfo/io.github.bb_yi.BlenderNPRPort.metainfo.xml
+      substituteInPlace $out/share/metainfo/io.github.bb_yi.BlenderNPRPort.metainfo.xml \
+        --replace-fail '<id>org.blender.Blender</id>' '<id>io.github.bb_yi.BlenderNPRPort</id>' \
+        --replace-fail '<launchable type="desktop-id">blender.desktop</launchable>' \
+        '<launchable type="desktop-id">blender-npr-port.desktop</launchable>' \
+        --replace-fail '<name>Blender</name>' '<name>Blender NPR Port</name>'
 
-    mv $out/share/icons/hicolor/scalable/apps/blender.svg \
-      $out/share/icons/hicolor/scalable/apps/blender-npr-port.svg
-    mv $out/share/icons/hicolor/symbolic/apps/blender-symbolic.svg \
-      $out/share/icons/hicolor/symbolic/apps/blender-npr-port-symbolic.svg
+      mv $out/share/icons/hicolor/scalable/apps/blender.svg \
+        $out/share/icons/hicolor/scalable/apps/blender-npr-port.svg
+      mv $out/share/icons/hicolor/symbolic/apps/blender-symbolic.svg \
+        $out/share/icons/hicolor/symbolic/apps/blender-npr-port-symbolic.svg
+    ''
+    + lib.optionalString dlssSupport ''
+      # NGX searches the executable directory for feature libraries.
+      install -m 0755 ${dlss-sdk}/lib/libnvidia-ngx-dlssd.so.310.9.1 $out/bin/
+    ''
+    + lib.optionalString stdenv.hostPlatform.isDarwin ''
+      mv $out/Applications/Blender.app $out/Applications/BlenderNPRPort.app
+      rm $out/bin/blender
+      makeWrapper $out/Applications/BlenderNPRPort.app/Contents/MacOS/Blender \
+        $out/bin/blender-npr-port
 
-    # NGX searches the executable directory for feature libraries.
-    install -m 0755 ${dlss-sdk}/lib/libnvidia-ngx-dlssd.so.310.9.1 $out/bin/
-  '';
+      /usr/bin/plutil -replace CFBundleIdentifier -string io.github.bb_yi.BlenderNPRPort \
+        $out/Applications/BlenderNPRPort.app/Contents/Info.plist
+      /usr/bin/plutil -replace CFBundleName -string "Blender NPR Port" \
+        $out/Applications/BlenderNPRPort.app/Contents/Info.plist
+    '';
 
   # The inherited tests and withPackages wrapper both target upstream /bin/blender,
   # so drop them instead of advertising wrappers that cannot find our binary.
@@ -129,8 +151,12 @@ endif()'
     description = "Blender fork with NPR (non-photorealistic rendering) workflows";
     homepage = "https://github.com/bb-yi/blender";
     mainProgram = "blender-npr-port";
-    # DLSS and the Jolt AVX/AVX2 build limit this to x86_64 Linux.
-    platforms = [ "x86_64-linux" ];
+    # DLSS is only available on x86_64 Linux; other platforms build without it.
+    platforms = [
+      "x86_64-linux"
+      "aarch64-linux"
+      "aarch64-darwin"
+    ];
     maintainers = [ (import ../maintainers.nix).rinruna ];
   };
 })

@@ -28,11 +28,23 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    name: Build ${{ matrix.system }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            system: x86_64-linux
+          - os: ubuntu-24.04-arm
+            system: aarch64-linux
+          - os: macos-latest
+            system: aarch64-darwin
+    runs-on: ${{ matrix.os }}
     permissions:
       contents: read
     steps:
       - name: Free disk space
+        if: runner.os == 'Linux'
         uses: jlumbroso/free-disk-space@v1.3.2
         with:
           tool-cache: false
@@ -67,7 +79,7 @@ jobs:
         run: >
           nix run nixpkgs#nix-fast-build --
           --no-nom --skip-cached
-          --flake .#ciJobs.x86_64-linux
+          --flake .#ciJobs.${{ matrix.system }}
 
   check:
     runs-on: ubuntu-latest

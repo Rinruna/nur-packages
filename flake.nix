@@ -28,7 +28,11 @@
 
   outputs = { self, nixpkgs, nvfetcher }:
     let
-      systems = [ "x86_64-linux" ];
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+        "aarch64-darwin"
+      ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
     in
     {
@@ -42,12 +46,16 @@
 
       packages = forAllSystems (system:
         nixpkgs.lib.filterAttrs (_: value: nixpkgs.lib.isDerivation value)
-          self.legacyPackages.${system});
+          self.ciJobs.${system});
 
       # Everything CI should build; consumed by nix-fast-build in build.yml.
+      # Packages whose meta.platforms do not include the system are skipped.
       ciJobs = forAllSystems (system:
         nixpkgs.lib.filterAttrs
-          (_: value: nixpkgs.lib.isDerivation value && !(value.meta.broken or false))
+          (_: value:
+            nixpkgs.lib.isDerivation value
+            && !(value.meta.broken or false)
+            && nixpkgs.lib.meta.availableOn { inherit system; } value)
           self.legacyPackages.${system});
 
       apps = forAllSystems (system: {
