@@ -8,7 +8,9 @@ on:
         required: false
         default: ""
   schedule:
-    - cron: "30 4 * * *"
+    # Weekly on Monday, 30 minutes after the flake update, so the sync
+    # starts from the fresh nixpkgs and only builds once.
+    - cron: "30 4 * * 1"
       timezone: "Asia/Shanghai"
 
 permissions:

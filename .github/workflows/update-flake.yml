@@ -3,7 +3,7 @@ name: Update Flake
 on:
   workflow_dispatch:
   schedule:
-    # Monday 04:00 CST, before the daily package sync at 04:30 CST, so
+    # Monday 04:00 CST, before the weekly package sync at 04:30 CST, so
     # package PRs are rebuilt against the fresh nixpkgs only once.
     - cron: "0 4 * * 1"
       timezone: "Asia/Shanghai"
