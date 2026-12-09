@@ -17,6 +17,7 @@ on:
       - "_sources/**"
       - "modules/**"
       - "pkgs/**"
+      - ".github/workflows/**"
   pull_request:
     branches:
       - main
