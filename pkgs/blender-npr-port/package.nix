@@ -129,5 +129,8 @@ endif()'
     description = "Blender fork with NPR (non-photorealistic rendering) workflows";
     homepage = "https://github.com/bb-yi/blender";
     mainProgram = "blender-npr-port";
+    # DLSS and the Jolt AVX/AVX2 build limit this to x86_64 Linux.
+    platforms = [ "x86_64-linux" ];
+    maintainers = [ (import ../maintainers.nix).rinruna ];
   };
 })

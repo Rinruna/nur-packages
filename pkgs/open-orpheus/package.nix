@@ -204,5 +204,6 @@ stdenv.mkDerivation (finalAttrs: {
     license = lib.licenses.mit;
     mainProgram = "open-orpheus";
     platforms = lib.platforms.linux;
+    maintainers = [ (import ../maintainers.nix).rinruna ];
   };
 })

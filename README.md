@@ -9,9 +9,14 @@
 
 See https://nur.nix-community.org/repos/rinruna/
 
+`blender-npr-port` is x86_64-linux only and links NVIDIA's non-free DLSS SDK.
+The flake package set enables unfree packages already; when consuming the NUR
+overlay directly, set `nixpkgs.config.allowUnfree = true`.
+
 ## NixOS module
 
 `nixosModules.honk` installs `honk-core` and runs it as the `honk` systemd service.
+Through NUR it is also available as `nur.repos.rinruna.modules.nixos.honk`.
 
 Add the flake input:
 

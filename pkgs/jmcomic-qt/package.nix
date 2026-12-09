@@ -155,5 +155,6 @@ stdenv.mkDerivation (finalAttrs: {
     license = lib.licenses.lgpl3Plus;
     mainProgram = "jmcomic-qt";
     platforms = [ "x86_64-linux" ];
+    maintainers = [ (import ../maintainers.nix).rinruna ];
   };
 })

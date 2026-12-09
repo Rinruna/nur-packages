@@ -83,5 +83,6 @@ stdenv.mkDerivation (finalAttrs: {
     mainProgram = "nexacl";
     platforms = [ "x86_64-linux" ];
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
+    maintainers = [ (import ../maintainers.nix).rinruna ];
   };
 })

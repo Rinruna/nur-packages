@@ -33,5 +33,6 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     license = lib.licenses.unfreeRedistributable;
     sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
     platforms = [ "x86_64-linux" ];
+    maintainers = [ (import ../maintainers.nix).rinruna ];
   };
 })
