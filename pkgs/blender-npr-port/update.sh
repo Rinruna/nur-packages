@@ -14,10 +14,33 @@ if [[ ${1-} == "-f" || ${1-} == "--force" ]]; then
 	force=true
 fi
 
-rev=$(git ls-remote "$repo" HEAD | cut -f1)
+# Track release tags instead of the development branch. Tags are named
+# v<version>-npr-port-win64-<sha>-<YYYYMMDD>-<HHMMSS>; sort by the
+# timestamp to pick the newest one.
+tags=$(git ls-remote --tags --refs "$repo" 'refs/tags/v*-npr-port-*' | awk '{ print $2 }' | sed 's#refs/tags/##')
+if [[ -z $tags ]]; then
+	echo "No release tags found for $repo." >&2
+	exit 1
+fi
+
+timestamped=$(grep -E -- '-[0-9]{8}-[0-9]{6}$' <<<"$tags" || true)
+if [[ -n $timestamped ]]; then
+	tag=$(awk -F- '{ print $(NF-1) "-" $NF "\t" $0 }' <<<"$timestamped" | sort | tail -n 1 | cut -f2)
+else
+	tag=$(sort -V <<<"$tags" | tail -n 1)
+fi
+
+rev=$(git ls-remote "$repo" "refs/tags/$tag^{}" | cut -f1)
+if [[ -z $rev ]]; then
+	rev=$(git ls-remote "$repo" "refs/tags/$tag" | cut -f1)
+fi
+if [[ -z $rev ]]; then
+	echo "Failed to resolve release tag $tag." >&2
+	exit 1
+fi
 
 if [[ $force != true && -f $src_info && -f $deps_info && $(jq -r '.rev // empty' "$src_info") == "$rev" ]]; then
-	echo "blender-npr-port is up to date ($rev)."
+	echo "blender-npr-port is up to date ($tag)."
 	exit 0
 fi
 
@@ -95,7 +118,8 @@ jq -n \
 	--arg hash "$hash" \
 	--arg date "$date" \
 	--arg version "$version" \
-	'{ rev: $rev, hash: $hash, date: $date, version: $version }' >"$src_info"
+	--arg tag "$tag" \
+	'{ rev: $rev, hash: $hash, date: $date, version: $version, tag: $tag }' >"$src_info"
 
-echo "blender-npr-port updated to $version ($rev)."
+echo "blender-npr-port updated to $version ($tag, $rev)."
 echo "  Jolt $jolt_version, DLSS $dlss_version, OpenTimelineIO $otio_version, KTX $ktx_version"
