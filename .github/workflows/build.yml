@@ -4,10 +4,27 @@ on:
   push:
     branches:
       - main
+    paths:
+      - "**.nix"
+      - "**.sh"
+      - "**.json"
+      - "**.toml"
+      - "**.lock"
+      - "**.patch"
+      - "_scripts/**"
+      - "_sources/**"
+      - "modules/**"
+      - "pkgs/**"
+      - ".github/workflows/**"
   pull_request:
     branches:
       - main
   workflow_dispatch:
+
+# A newer push or PR commit supersedes the previous build.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
