@@ -88,6 +88,12 @@ blender.overrideAttrs (finalAttrs: prevAttrs: {
         --replace-fail '#  define GHOST_X11_RES_NAME "Blender"' '#  define GHOST_X11_RES_NAME "BlenderNPRPort"' \
         --replace-fail '#  define GHOST_X11_RES_CLASS "Blender"' '#  define GHOST_X11_RES_CLASS "BlenderNPRPort"'
     ''
+    + lib.optionalString stdenv.hostPlatform.isDarwin ''
+      # Blender 5.3 checks XCODE_VERSION even with Ninja, where it is unset
+      # and makes CMake parse `if( VERSION_GREATER_EQUAL 26.4)`.
+      substituteInPlace build_files/cmake/platform/platform_apple.cmake \
+        --replace-fail 'if(''${XCODE_VERSION} VERSION_GREATER_EQUAL 26.4)' 'if(FALSE)'
+    ''
     + ''
       # nixpkgs builds with WITH_BUILDINFO disabled, but the NPR port UI still
       # references the buildinfo symbols. Provide them from the fork metadata.
