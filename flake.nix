@@ -44,6 +44,12 @@
         nixpkgs.lib.filterAttrs (_: value: nixpkgs.lib.isDerivation value)
           self.legacyPackages.${system});
 
+      # Everything CI should build; consumed by nix-fast-build in build.yml.
+      ciJobs = forAllSystems (system:
+        nixpkgs.lib.filterAttrs
+          (_: value: nixpkgs.lib.isDerivation value && !(value.meta.broken or false))
+          self.legacyPackages.${system});
+
       apps = forAllSystems (system: {
         nvfetcher-bin = {
           type = "app";

@@ -31,15 +31,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        package:
-          - blender-npr-port
-          - honk-core
-          - jmcomic-qt
-          - nexacl
-          - open-orpheus
     steps:
       - name: Free disk space
         uses: jlumbroso/free-disk-space@v1.3.2
@@ -69,8 +60,12 @@ jobs:
           extraPullNames: nix-community
           skipPush: ${{ github.event_name == 'pull_request' }}
 
-      - name: Build ${{ matrix.package }}
-        run: nix build -L .#${{ matrix.package }}
+      # Evaluates all ciJobs in one pass and skips paths already in a substituter.
+      - name: Build all packages
+        run: >
+          nix run nixpkgs#nix-fast-build --
+          --no-nom --skip-cached
+          --flake .#ciJobs.x86_64-linux
 
   check:
     runs-on: ubuntu-latest
