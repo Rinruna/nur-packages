@@ -45,6 +45,12 @@ blender.overrideAttrs (finalAttrs: prevAttrs: {
 
   inherit src;
 
+  # nixpkgs' darwin.patch predates Blender 5.3's rewritten linker block; apply
+  # the applicable hunks only. The fork already has the legacy-linker guard.
+  patches =
+    lib.filter (p: builtins.baseNameOf (toString p) != "darwin.patch") (prevAttrs.patches or [ ])
+    ++ lib.optionals stdenv.hostPlatform.isDarwin [ ./darwin-5.3.patch ];
+
   buildInputs = (prevAttrs.buildInputs or [ ]) ++ [
     jolt
     ktx-tools

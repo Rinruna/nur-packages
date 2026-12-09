@@ -66,23 +66,12 @@ stdenv.mkDerivation (finalAttrs: {
     (lib.cmakeBool "TARGET_VIEWER" false)
   ]
   ++ lib.optionals stdenv.hostPlatform.isx86_64 [
+    # These switches are x86-only. Jolt's ARM64 path uses NEON automatically.
     # AVX2 is enabled for local performance; AVX512 stays off for compatibility.
     (lib.cmakeBool "USE_SSE4_1" true)
     (lib.cmakeBool "USE_SSE4_2" true)
     (lib.cmakeBool "USE_AVX" true)
     (lib.cmakeBool "USE_AVX2" true)
-    (lib.cmakeBool "USE_AVX512" false)
-    (lib.cmakeBool "USE_LZCNT" false)
-    (lib.cmakeBool "USE_TZCNT" false)
-    (lib.cmakeBool "USE_F16C" false)
-    (lib.cmakeBool "USE_FMADD" false)
-  ]
-  ++ lib.optionals (!stdenv.hostPlatform.isx86_64) [
-    # Jolt ignores these on ARM, but keep the build options explicit.
-    (lib.cmakeBool "USE_SSE4_1" false)
-    (lib.cmakeBool "USE_SSE4_2" false)
-    (lib.cmakeBool "USE_AVX" false)
-    (lib.cmakeBool "USE_AVX2" false)
     (lib.cmakeBool "USE_AVX512" false)
     (lib.cmakeBool "USE_LZCNT" false)
     (lib.cmakeBool "USE_TZCNT" false)
