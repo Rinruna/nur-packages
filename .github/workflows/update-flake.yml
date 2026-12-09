@@ -37,12 +37,10 @@ jobs:
       - name: Update flake.lock
         run: nix flake update --accept-flake-config
 
-      # Cheap guard: fail before pushing if the new nixpkgs no longer
-      # evaluates. The full build still runs afterwards on main.
+      # Evaluation-only guard: fail before pushing if the new lock no longer
+      # evaluates. The next package sync PR performs the full build.
       - name: Check evaluation
-        run: >
-          nix eval --raw .#ciJobs.x86_64-linux
-          --apply 'jobs: builtins.concatStringsSep " " (builtins.attrNames jobs)'
+        run: nix flake check --no-build
 
       - name: Commit and push
         run: |
