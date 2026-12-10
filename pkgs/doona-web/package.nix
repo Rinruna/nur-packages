@@ -103,6 +103,5 @@ stdenv.mkDerivation (finalAttrs: {
     homepage = "https://github.com/Zakkaus/doona";
     license = lib.licenses.agpl3Only;
     platforms = lib.platforms.linux;
-    maintainers = [ (import ../maintainers.nix).rinruna ];
   };
 })

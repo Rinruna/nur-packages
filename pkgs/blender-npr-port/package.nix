@@ -174,6 +174,5 @@ endif()'
       "aarch64-linux"
       "aarch64-darwin"
     ];
-    maintainers = [ (import ../maintainers.nix).rinruna ];
   };
 })

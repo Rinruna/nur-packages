@@ -230,6 +230,5 @@ rustPlatform.buildRustPackage (finalAttrs: {
     license = lib.licenses.gpl3Only;
     mainProgram = "honk-core";
     platforms = lib.platforms.linux;
-    maintainers = [ (import ../maintainers.nix).rinruna ];
   };
 })
