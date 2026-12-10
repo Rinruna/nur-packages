@@ -47,9 +47,9 @@ Pass `inputs` to your configuration modules, for example with
   services.honkCore = {
     enable = true;
 
-    # Optional; this is the default.
-    # The file must already exist and be readable by root.
-    configFile = "/etc/honk/config.dae";
+    # Optional. Defaults to /etc/honk/config.dae.
+    # Replace `user` with your username; `~` is not expanded here.
+    configFile = "/home/user/honk/config.dae";
   };
 }
 ```
