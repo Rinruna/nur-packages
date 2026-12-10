@@ -109,3 +109,26 @@ jobs:
         run: |
           test "${{ needs.build.result }}" = "success"
           test "${{ needs.check.result }}" = "success"
+
+  trigger:
+    name: Trigger NUR Update
+    needs:
+      - build
+      - check
+    # PRs must not refresh NUR; only pushes to main (and manual runs) do.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Trigger NUR update
+        run: |
+          status=$(curl -sS -o /tmp/nur-update-response -w '%{http_code}' -XPOST "https://nur-update.nix-community.org/update?repo=rinruna")
+          if [ "$status" = "429" ]; then
+            echo "NUR update already ran recently; skipping."
+            exit 0
+          fi
+          if [ "$status" -ge 400 ]; then
+            cat /tmp/nur-update-response
+            exit 1
+          fi
