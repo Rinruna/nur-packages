@@ -16,6 +16,8 @@
 let
   inherit (python3.pkgs) buildPythonPackage;
 
+  maintainers = [ (import ../maintainers.nix).rinruna ];
+
   # jmcomic and commonx are not packaged in nixpkgs.
   commonx = buildPythonPackage rec {
     pname = "commonx";
@@ -34,6 +36,7 @@ let
       description = "Python common toolkit used by jmcomic";
       homepage = "https://github.com/hect0x7/common";
       license = lib.licenses.mit;
+      inherit maintainers;
     };
   };
 
@@ -62,6 +65,7 @@ let
       description = "Python API for JMComic";
       homepage = "https://github.com/hect0x7/JMComic-Crawler-Python";
       license = lib.licenses.mit;
+      inherit maintainers;
     };
   };
 
@@ -161,6 +165,6 @@ stdenv.mkDerivation (finalAttrs: {
     license = lib.licenses.lgpl3Plus;
     mainProgram = "jmcomic-qt";
     platforms = [ "x86_64-linux" ];
-    maintainers = [ (import ../maintainers.nix).rinruna ];
+    inherit maintainers;
   };
 })
