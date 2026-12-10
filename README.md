@@ -9,13 +9,13 @@
 
 See https://nur.nix-community.org/repos/rinruna/
 
-| Package | Description | x86_64-linux | aarch64-linux | aarch64-darwin |
-| --- | --- | :---: | :---: | :---: |
-| `blender-npr-port` | Blender fork with NPR rendering workflows | ✅ (DLSS) | ✅ | ✅ |
-| `honk-core` | eBPF-based proxy with a Clash API | ✅ | ✅ | — |
-| `jmcomic-qt` | Desktop client for JMComic | ✅ | — | — |
-| `nexacl` | NexaCL Firefly Minecraft launcher (portable) | ✅ | — | — |
-| `open-orpheus` | Orpheus browser host implementation | ✅ | ✅ | — |
+| Package | x86_64-linux | aarch64-linux | aarch64-darwin |
+| --- | :---: | :---: | :---: |
+| `blender-npr-port` | ✅ (DLSS) | ✅ | ✅ |
+| `honk-core` | ✅ | ✅ | — |
+| `jmcomic-qt` | ✅ | — | — |
+| `nexacl` | ✅ | — | — |
+| `open-orpheus` | ✅ | ✅ | — |
 
 DLSS is linked only on x86_64-linux (AMD64); the ARM builds disable DLSS and
 Jolt's x86 SIMD flags. On x86_64-linux `blender-npr-port` links NVIDIA's
