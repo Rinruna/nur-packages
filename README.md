@@ -26,8 +26,9 @@ same `pkgs` that evaluates the module.
 
 ### Add the flake input
 
+Add the input in `flake.nix`:
+
 ```nix
-# flake.nix
 inputs.nur-rinruna.url = "github:Rinruna/nur-packages";
 ```
 
@@ -36,8 +37,9 @@ Pass `inputs` to your configuration modules, for example with
 
 ### Import the module
 
+In `configuration.nix`:
+
 ```nix
-# configuration.nix
 { inputs, ... }:
 
 {
@@ -46,16 +48,14 @@ Pass `inputs` to your configuration modules, for example with
 
   services.honkCore = {
     enable = true;
-
-    # Optional. Defaults to /etc/honk/config.dae.
-    # Replace `user` with your username; `~` is not expanded here.
     configFile = "/home/user/honk/config.dae";
   };
 }
 ```
 
-`configFile` must be an absolute path to an existing file. The module does not
-create a configuration for you.
+`configFile` is optional and defaults to `/etc/honk/config.dae`. Replace `user`
+with your username; `~` is not expanded here. The path must be absolute, and the
+file must already exist. The module does not create a configuration for you.
 
 ### Let the module apply the overlay
 
