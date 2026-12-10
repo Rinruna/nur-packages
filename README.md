@@ -12,6 +12,7 @@ See https://nur.nix-community.org/repos/rinruna/
 | Package | x86_64-linux | aarch64-linux | aarch64-darwin |
 | --- | :---: | :---: | :---: |
 | `blender-npr-port` | ✅ (DLSS) | ✅ | ✅ |
+| `doona-web` | ✅ | ✅ | ✅ |
 | `honk-core` | ✅ | ✅ | — |
 | `jmcomic-qt` | ✅ | — | — |
 | `nexacl` | ✅ | — | — |
@@ -26,10 +27,7 @@ Add the flake input:
 
 ```nix
 {
-  inputs.nur-rinruna = {
-    url = "github:Rinruna/nur-packages";
-    inputs.nixpkgs.follows = "nixpkgs";
-  };
+  inputs.nur-rinruna.url = "github:Rinruna/nur-packages";
 }
 ```
 

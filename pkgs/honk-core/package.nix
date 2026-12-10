@@ -15,6 +15,7 @@
   nix-update-script,
   versionCheckHook,
   aws-lc,
+  doona-web,
   pkg-config,
   sqlite,
   rust-jemalloc-sys,
@@ -128,11 +129,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # (-S). Strip symbols too.
   stripAllList = [ "bin" ];
 
-  # `native-ui` would embed a doona build (HONK_DOONA_DIR) into the binary;
-  # the UI is served from the doona-web package via `ui: <directory>` instead.
+  # `native-ui` embeds doona and doona lite from HONK_DOONA_DIR.
   buildFeatures = [
     "honk-core/ebpf"
-    "honk-core/native-api"
+    "honk-core/native-ui"
   ];
   cargoBuildFlags = [
     "--package"
@@ -170,6 +170,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   # honk-core's build.rs stamps HONK_VERSION from the release ref.
   env.GITHUB_REF = "refs/tags/v${finalAttrs.version}";
+
+  # Embed the standard and lite doona editions; `doona-web` keeps the two
+  # directories as siblings under share/.
+  env.HONK_DOONA_DIR = "${doona-web}/share/doona";
 
   # boring-sys reaches cmake through cmake-rs, which forwards this to `cmake -G`.
   env.CMAKE_GENERATOR = "Ninja";

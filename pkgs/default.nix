@@ -3,11 +3,13 @@
 
 let
   fetchedSrc = pkgs.callPackage ../_sources/generated.nix { };
+  doona-web = pkgs.callPackage ./doona-web { };
 in
 
 {
   blender-npr-port = pkgs.callPackage ./blender-npr-port { };
-  honk-core = pkgs.callPackage ./honk-core { };
+  inherit doona-web;
+  honk-core = pkgs.callPackage ./honk-core { inherit doona-web; };
   jmcomic-qt = pkgs.callPackage ./jmcomic-qt { sources = fetchedSrc.jmcomic-qt; };
   nexacl = pkgs.callPackage ./nexacl { sources = fetchedSrc.nexacl; };
   open-orpheus = pkgs.callPackage ./open-orpheus { sources = fetchedSrc.open-orpheus; };

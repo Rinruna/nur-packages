@@ -1,1 +1,1 @@
-{ callPackage }: callPackage ./package.nix { }
+{ callPackage, doona-web }: callPackage ./package.nix { inherit doona-web; }
