@@ -108,6 +108,12 @@ stdenv.mkDerivation (finalAttrs: {
 
   buildInputs = [ qt6.qtwayland ];
 
+  postPatch = ''
+    # The import is unused and distutils is gone since Python 3.12.
+    substituteInPlace src/view/download/download_format_widget.py \
+      --replace-fail 'from distutils.dir_util import create_tree' ""
+  '';
+
   buildPhase = ''
     runHook preBuild
 
