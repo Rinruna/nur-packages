@@ -20,23 +20,59 @@ See https://nur.nix-community.org/repos/rinruna/
 
 ## NixOS module
 
-`nixosModules.modules` installs the `honk-core` service without touching `nixpkgs.overlays`, so apply the overlay to your own `pkgs`:
+The flake exports the packages as an overlay and the honk service as a module.
+The service defaults to `pkgs.honk-core`, so the overlay must be applied to the
+same `pkgs` that evaluates the module.
+
+### Add the flake input
 
 ```nix
-{
-  inputs.nur-rinruna.url = "github:Rinruna/nur-packages";
+# flake.nix
+inputs.nur-rinruna.url = "github:Rinruna/nur-packages";
+```
 
+Pass `inputs` to your configuration modules, for example with
+`specialArgs = { inherit inputs; };`.
+
+### Import the module
+
+```nix
+# configuration.nix
+{ inputs, ... }:
+
+{
   nixpkgs.overlays = [ inputs.nur-rinruna.overlays.default ];
   imports = [ inputs.nur-rinruna.nixosModules.modules ];
 
   services.honkCore = {
     enable = true;
-    configFile = "/home/your-user/.config/honk/config.dae";
+
+    # Optional; this is the default.
+    # The file must already exist and be readable by root.
+    configFile = "/etc/honk/config.dae";
   };
 }
 ```
 
-`nixosModules.default` combines the module and the overlay, for consumers that do not manage `pkgs` themselves. `configFile` defaults to `/etc/honk/config.dae`; the service runs as root, so use an absolute path. Omit `configFile` to use the default.
+`configFile` must be an absolute path to an existing file. The module does not
+create a configuration for you.
+
+### Let the module apply the overlay
+
+`nixosModules.default` imports `modules` and a module that applies
+`overlays.default`:
+
+```nix
+{
+  imports = [ inputs.nur-rinruna.nixosModules.default ];
+
+  services.honkCore.enable = true;
+}
+```
+
+Use this only if you do not manage `nixpkgs.overlays` yourself. Do not import
+`nixosModules.modules` without applying the overlay: `pkgs.honk-core` would be
+missing. `nixosModules.honk` is kept as a compatibility alias for `default`.
 
 ## Cachix
 
