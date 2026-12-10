@@ -9,14 +9,20 @@
 
 See https://nur.nix-community.org/repos/rinruna/
 
-`blender-npr-port` builds on x86_64-linux, aarch64-linux and aarch64-darwin.
-DLSS is linked only on x86_64-linux; the ARM builds disable DLSS and Jolt's
-x86 SIMD flags. On x86_64-linux the package links NVIDIA's non-free DLSS SDK,
-so the flake package set enables unfree packages already; when consuming the
-NUR overlay directly, set `nixpkgs.config.allowUnfree = true`.
+| Package | Description | x86_64-linux | aarch64-linux | aarch64-darwin |
+| --- | --- | :---: | :---: | :---: |
+| `blender-npr-port` | Blender fork with NPR rendering workflows | ✅ (DLSS) | ✅ | ✅ |
+| `honk-core` | eBPF-based proxy with a Clash API | ✅ | ✅ | — |
+| `jmcomic-qt` | Desktop client for JMComic | ✅ | — | — |
+| `nexacl` | NexaCL Firefly Minecraft launcher (portable) | ✅ | — | — |
+| `open-orpheus` | Orpheus browser host implementation | ✅ | ✅ | — |
 
-Packages are built by CI on every platform listed in their `meta.platforms`.
-The other packages are Linux-only (and `jmcomic-qt` / `nexacl` are x86_64 only),
+DLSS is linked only on x86_64-linux (AMD64); the ARM builds disable DLSS and
+Jolt's x86 SIMD flags. On x86_64-linux `blender-npr-port` links NVIDIA's
+non-free DLSS SDK, so the flake package set enables unfree packages already;
+when consuming the NUR overlay directly, set `nixpkgs.config.allowUnfree = true`.
+
+Packages are built by CI on every platform listed in their `meta.platforms`,
 so the aarch64-darwin CI leg currently builds Blender only.
 
 ## NixOS module
