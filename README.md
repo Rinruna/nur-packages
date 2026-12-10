@@ -17,14 +17,6 @@ See https://nur.nix-community.org/repos/rinruna/
 | `nexacl` | ✅ | — | — |
 | `open-orpheus` | ✅ | ✅ | — |
 
-DLSS is linked only on x86_64-linux (AMD64); the ARM builds disable DLSS and
-Jolt's x86 SIMD flags. On x86_64-linux `blender-npr-port` links NVIDIA's
-non-free DLSS SDK, so the flake package set enables unfree packages already;
-when consuming the NUR overlay directly, set `nixpkgs.config.allowUnfree = true`.
-
-Packages are built by CI on every platform listed in their `meta.platforms`,
-so the aarch64-darwin CI leg currently builds Blender only.
-
 ## NixOS module
 
 `nixosModules.honk` installs `honk-core` and runs it as the `honk` systemd service.
