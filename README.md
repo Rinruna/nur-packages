@@ -20,33 +20,17 @@ See https://nur.nix-community.org/repos/rinruna/
 
 ## NixOS module
 
-`nixosModules.honk` installs `honk-core` and runs it as the `honk-core` systemd service.
-Through NUR it is also available as `nur.repos.rinruna.modules.nixos.honk`.
-
-Add the flake input:
+`nixosModules.honk` installs `honk-core` and runs it as the `honk-core` systemd service:
 
 ```nix
-{
-  inputs.nur-rinruna.url = "github:Rinruna/nur-packages";
-}
-```
-
-Import the module and enable the service. This assumes `inputs` is passed to your modules, e.g. via `specialArgs = { inherit inputs; };`:
-
-```nix
-{ inputs, ... }:
-
 {
   imports = [ inputs.nur-rinruna.nixosModules.honk ];
 
-  services.honkCore = {
-    enable = true;
-    configFile = "/etc/honk/config.dae";
-  };
+  services.honkCore.enable = true;
 }
 ```
 
-`configFile` defaults to `/etc/honk/config.dae`. The service runs as root, so use an absolute path; for a config in your home directory, set it to e.g. `/home/your-user/.config/honk/config.dae`.
+`configFile` defaults to `/etc/honk/config.dae`; the service runs as root, so use an absolute path.
 
 ## Cachix
 
