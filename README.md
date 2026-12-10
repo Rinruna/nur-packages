@@ -29,11 +29,14 @@ See https://nur.nix-community.org/repos/rinruna/
   nixpkgs.overlays = [ inputs.nur-rinruna.overlays.default ];
   imports = [ inputs.nur-rinruna.nixosModules.modules ];
 
-  services.honkCore.enable = true;
+  services.honkCore = {
+    enable = true;
+    configFile = "/home/your-user/.config/honk/config.dae";
+  };
 }
 ```
 
-`nixosModules.default` combines the module and the overlay, for consumers that do not manage `pkgs` themselves. `configFile` defaults to `/etc/honk/config.dae`; the service runs as root, so use an absolute path.
+`nixosModules.default` combines the module and the overlay, for consumers that do not manage `pkgs` themselves. `configFile` defaults to `/etc/honk/config.dae`; the service runs as root, so use an absolute path. Omit `configFile` to use the default.
 
 ## Cachix
 
