@@ -12,7 +12,7 @@ See https://nur.nix-community.org/repos/rinruna/
 | Package | x86_64-linux | aarch64-linux | aarch64-darwin |
 | --- | :---: | :---: | :---: |
 | `blender-npr-port` | ✅ (DLSS) | ✅ | ✅ |
-| `doona-web` | ✅ | ✅ | ✅ |
+| `doona-web` | ✅ | ✅ | — |
 | `honk-core` | ✅ | ✅ | — |
 | `jmcomic-qt` | ✅ | — | — |
 | `nexacl` | ✅ | — | — |
