@@ -20,17 +20,20 @@ See https://nur.nix-community.org/repos/rinruna/
 
 ## NixOS module
 
-`nixosModules.honk` installs `honk-core` and runs it as the `honk-core` systemd service:
+`nixosModules.modules` installs the `honk-core` service without touching `nixpkgs.overlays`, so apply the overlay to your own `pkgs`:
 
 ```nix
 {
-  imports = [ inputs.nur-rinruna.nixosModules.honk ];
+  inputs.nur-rinruna.url = "github:Rinruna/nur-packages";
+
+  nixpkgs.overlays = [ inputs.nur-rinruna.overlays.default ];
+  imports = [ inputs.nur-rinruna.nixosModules.modules ];
 
   services.honkCore.enable = true;
 }
 ```
 
-`configFile` defaults to `/etc/honk/config.dae`; the service runs as root, so use an absolute path.
+`nixosModules.default` combines the module and the overlay, for consumers that do not manage `pkgs` themselves. `configFile` defaults to `/etc/honk/config.dae`; the service runs as root, so use an absolute path.
 
 ## Cachix
 

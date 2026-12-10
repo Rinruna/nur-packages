@@ -1,7 +1,36 @@
 # Packages and NUR metadata exported by this repository.
 { pkgs ? import <nixpkgs> { config.allowUnfree = true; } }:
 
+let
+  overlay = import ./overlay.nix;
+  modules = {
+    imports = [ ./modules/honk.nix ];
+  };
+  overlayModule = {
+    nixpkgs.overlays = [ overlay ];
+  };
+in
 (import ./pkgs { inherit pkgs; }) // {
-  nixosModules.honk = ./modules/honk.nix;
-  overlays.default = import ./overlay.nix;
+  nixosModules = {
+    inherit modules;
+
+    overlay = overlayModule;
+
+    default = {
+      imports = [
+        modules
+        overlayModule
+      ];
+    };
+
+    # Compatibility alias for the original module-only output.
+    honk = {
+      imports = [
+        modules
+        overlayModule
+      ];
+    };
+  };
+
+  overlays.default = overlay;
 }

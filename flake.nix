@@ -68,6 +68,34 @@
 
       overlays.default = import ./overlay.nix;
 
-      nixosModules.honk = ./modules/honk.nix;
+      nixosModules =
+        let
+          modules = {
+            imports = [ ./modules/honk.nix ];
+          };
+          overlay = {
+            nixpkgs.overlays = [ self.overlays.default ];
+          };
+        in
+        {
+          inherit modules overlay;
+
+          # The service modules plus the overlay, for consumers that do not
+          # apply `overlays.default` to their own `pkgs`.
+          default = {
+            imports = [
+              modules
+              overlay
+            ];
+          };
+
+          # Compatibility alias for the original module-only output.
+          honk = {
+            imports = [
+              modules
+              overlay
+            ];
+          };
+        };
     };
 }

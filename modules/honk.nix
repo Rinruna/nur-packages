@@ -9,16 +9,7 @@ in
   options.services.honkCore = {
     enable = lib.mkEnableOption "honk transparent proxy engine";
 
-    package = lib.mkOption {
-      type = lib.types.package;
-      default = pkgs.callPackage ../pkgs/honk-core {
-        doona-web = pkgs.callPackage ../pkgs/doona-web { };
-      };
-      defaultText = lib.literalExpression ''
-        pkgs.callPackage ../pkgs/honk-core {
-          doona-web = pkgs.callPackage ../pkgs/doona-web { };
-        }
-      '';
+    package = lib.mkPackageOption pkgs "honk-core" {
       description = "The honk-core package to run.";
     };
 
