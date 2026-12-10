@@ -9,9 +9,7 @@ in
   options.services.honkCore = {
     enable = lib.mkEnableOption "honk transparent proxy engine";
 
-    package = lib.mkPackageOption pkgs "honk-core" {
-      description = "The honk-core package to run.";
-    };
+    package = lib.mkPackageOption pkgs "honk-core" { };
 
     configFile = lib.mkOption {
       type = lib.types.str;
