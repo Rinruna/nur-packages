@@ -55,6 +55,19 @@ stdenv.mkDerivation (finalAttrs: {
   # and still resolves some modules from the root node_modules.
   env.pnpm_config_verify_deps_before_run = "false";
 
+  # macOS resolves extensionless imports case-insensitively and picks the
+  # lowercase `.ts` module over the `.tsx` component Vite finds on Linux.
+  postPatch = ''
+    substituteInPlace src/features/activity/widgets.ts \
+      --replace-fail "from './GettingStarted'" "from './GettingStarted.tsx'"
+    substituteInPlace src/features/flows/Flows.tsx \
+      --replace-fail "from '../shared/Coverage'" "from '../shared/Coverage.tsx'"
+    substituteInPlace src/features/rules/RuleList.tsx \
+      --replace-fail "from '../shared/Coverage'" "from '../shared/Coverage.tsx'"
+    substituteInPlace src/shell/Frame.tsx \
+      --replace-fail "from './Shortcuts'" "from './Shortcuts.tsx'"
+  '';
+
   preBuild = ''
     liteStore=$(mktemp -d)
     tar --zstd -xf ${liteDeps}/pnpm-store.tar.zst -C "$liteStore"
