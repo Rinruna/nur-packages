@@ -20,7 +20,7 @@ See https://nur.nix-community.org/repos/rinruna/
 
 ## NixOS module
 
-`nixosModules.honk` installs `honk-core` and runs it as the `honk` systemd service.
+`nixosModules.honk` installs `honk-core` and runs it as the `honk-core` systemd service.
 Through NUR it is also available as `nur.repos.rinruna.modules.nixos.honk`.
 
 Add the flake input:

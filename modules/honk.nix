@@ -57,7 +57,7 @@ in
   config = lib.mkIf cfg.enable {
     environment.systemPackages = [ cfg.package ];
 
-    systemd.services.honk = {
+    systemd.services.honk-core = {
       description = "honk transparent proxy engine";
       wantedBy = [ "multi-user.target" ];
       wants = [ "network-online.target" ];

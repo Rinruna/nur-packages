@@ -189,8 +189,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
     touch $objDir/honk-ebpf $objDir/honk-ebpf.toolchain
   '';
 
-  # Installed as honk-core.service — the name doona's restart notice uses.
-  # The NixOS module consumes it through systemd.packages.
+  # Ship the upstream unit for users enabling it through systemd.packages.
+  # services.honkCore defines its own honk-core.service with NixOS paths.
   postInstall = ''
     install -Dm444 install/honk-core.service $out/lib/systemd/system/honk-core.service
   '';
