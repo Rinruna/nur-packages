@@ -4,6 +4,7 @@
   lib,
   blender,
   callPackage,
+  config,
   fetchgit,
   ktx-tools,
   stdenv,
@@ -28,10 +29,12 @@ let
   # Blender 5.3 enables Jolt, which nixpkgs does not package yet.
   jolt = callPackage ./jolt.nix { };
 
-  # Cycles' DLSS denoiser needs NVIDIA's NGX SDK headers at build time.
-  # The SDK is non-free and only ships x86_64 Linux libraries, so other
-  # platforms build without DLSS.
-  dlssSupport = stdenv.hostPlatform.isLinux && stdenv.hostPlatform.isx86_64;
+  # Cycles' DLSS denoiser needs NVIDIA's unfree NGX SDK, which only ships
+  # x86_64 Linux libraries. Enable it only when unfree packages are allowed.
+  dlssSupport =
+    stdenv.hostPlatform.isLinux
+    && stdenv.hostPlatform.isx86_64
+    && (config.allowUnfree or false);
   dlss-sdk = if dlssSupport then callPackage ./dlss-sdk.nix { } else null;
 
   # Blender 5.3 needs the OpenTimelineIO main snapshot, not nixpkgs' release.

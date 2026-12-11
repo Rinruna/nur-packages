@@ -89,7 +89,7 @@
             ];
           };
 
-          # Compatibility alias for the original module-only output.
+          # Compatibility alias for `default`.
           honk = {
             imports = [
               modules
