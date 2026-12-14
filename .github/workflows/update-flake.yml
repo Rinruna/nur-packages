@@ -37,7 +37,7 @@ jobs:
         run: nix flake update --accept-flake-config
 
       # Evaluation-only guard: fail before pushing if the new lock no longer
-      # evaluates. The next package sync PR performs the full build.
+      # evaluates. The next package sync performs the full build.
       - name: Check evaluation
         run: nix flake check --no-build
 

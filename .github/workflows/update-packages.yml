@@ -8,26 +8,27 @@ on:
         required: false
         default: ""
   schedule:
-    # Monday 04:30 CST = Sunday 20:30 UTC, after the flake update, so the
-    # sync builds against fresh nixpkgs. Actions cron is UTC-only; the
-    # `timezone` key is ignored.
+    # Monday 04:30 CST = Sunday 20:30 UTC, after the flake update.
+    # Actions cron is UTC-only; the `timezone` key is ignored.
     - cron: "30 20 * * 0"
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+
+# One batch at a time; a newer run supersedes an older one.
+concurrency:
+  group: update-packages
+  cancel-in-progress: true
 
 jobs:
-  plan:
+  update:
     runs-on: ubuntu-latest
-    name: Plan
-    outputs:
-      units: ${{ steps.units.outputs.units }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
         with:
-          persist-credentials: false
+          # PAT: a push made with GITHUB_TOKEN does not trigger Build.
+          token: ${{ secrets.GH_TOKEN_FOR_UPDATES }}
 
       - name: Install Nix
         uses: nixbuild/nix-quick-install-action@v36
@@ -35,51 +36,41 @@ jobs:
           nix_conf: |
             accept-flake-config = true
 
-      - name: List update units
-        id: units
+      - name: Update packages
         env:
           UNITS: ${{ inputs.units }}
         run: |
+          set -euo pipefail
+
           # shellcheck disable=SC2086
           units=$(_scripts/run-update-scripts.sh --list $UNITS)
-          echo "units=$units" >> "$GITHUB_OUTPUT"
+          mapfile -t selected < <(
+            python3 -c 'import json, sys; [print(u) for u in json.load(sys.stdin)]' <<<"$units"
+          )
 
-  update:
-    needs: plan
-    if: needs.plan.outputs.units != '[]'
-    runs-on: ubuntu-latest
-    name: Update ${{ matrix.unit }}
-    strategy:
-      fail-fast: false
-      matrix:
-        unit: ${{ fromJSON(needs.plan.outputs.units) }}
-    concurrency:
-      group: update-unit-${{ matrix.unit }}
-      cancel-in-progress: true
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
-        with:
-          persist-credentials: false
+          failed=()
+          for unit in "${selected[@]}"; do
+            echo "::group::Update $unit"
+            if ! _scripts/run-update-scripts.sh "$unit"; then
+              echo "::error::Failed to update $unit"
+              failed+=("$unit")
+            fi
+            echo "::endgroup::"
+          done
 
-      - name: Install Nix
-        uses: nixbuild/nix-quick-install-action@v36
-        with:
-          nix_conf: |
-            accept-flake-config = true
+          # Commit all successful updates as one batch, so the push triggers
+          # one Build and one NUR update.
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No package updates."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "packages: update $(date -u +%Y-%m-%d)"
+            git push
+          fi
 
-      - name: Update unit
-        run: |
-          _scripts/run-update-scripts.sh "${{ matrix.unit }}"
-          git add .
-
-      - name: Create Pull Request
-        uses: peter-evans/create-pull-request@v8
-        with:
-          # PAT: lets this PR trigger the pull_request workflow.
-          token: ${{ secrets.GH_TOKEN_FOR_UPDATES }}
-          commit-message: Update ${{ matrix.unit }}
-          branch: ci/update-${{ matrix.unit }}
-          delete-branch: true
-          title: Update ${{ matrix.unit }}
-          labels: dependencies
+          if [ "${#failed[@]}" -ne 0 ]; then
+            echo "::error::Failed units: ${failed[*]}"
+            exit 1
+          fi
