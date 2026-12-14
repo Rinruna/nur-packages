@@ -54,11 +54,17 @@ blender.overrideAttrs (finalAttrs: prevAttrs: {
     lib.filter (p: builtins.baseNameOf (toString p) != "darwin.patch") (prevAttrs.patches or [ ])
     ++ lib.optionals stdenv.hostPlatform.isDarwin [ ./darwin-5.3.patch ];
 
-  buildInputs = (prevAttrs.buildInputs or [ ]) ++ [
-    jolt
-    ktx-tools
-    otio
-  ];
+  # nixpkgs' Blender now pulls in its own Jolt and OpenTimelineIO builds.
+  # Replace them with the pinned builds so the versions and Darwin flags match.
+  buildInputs =
+    lib.filter
+      (p: !(builtins.elem (lib.getName p) [ "jolt-physics" "opentimelineio" ]))
+      (prevAttrs.buildInputs or [ ])
+    ++ [
+      jolt
+      ktx-tools
+      otio
+    ];
 
   # nixpkgs' fmt 12.2 requires an explicit opt-in to keep fmt::format in
   # fmt/core.h; Blender's sources include only that header.
