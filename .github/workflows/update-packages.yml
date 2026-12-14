@@ -8,10 +8,10 @@ on:
         required: false
         default: ""
   schedule:
-    # Weekly on Monday, 30 minutes after the flake update, so the sync
-    # starts from the fresh nixpkgs and only builds once.
-    - cron: "30 4 * * 1"
-      timezone: "Asia/Shanghai"
+    # Monday 04:30 CST = Sunday 20:30 UTC, after the flake update, so the
+    # sync builds against fresh nixpkgs. Actions cron is UTC-only; the
+    # `timezone` key is ignored.
+    - cron: "30 20 * * 0"
 
 permissions:
   contents: write

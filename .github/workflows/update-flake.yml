@@ -3,10 +3,9 @@ name: Update Flake
 on:
   workflow_dispatch:
   schedule:
-    # Monday 04:00 CST, before the weekly package sync at 04:30 CST, so
-    # package PRs are rebuilt against the fresh nixpkgs only once.
-    - cron: "0 4 * * 1"
-      timezone: "Asia/Shanghai"
+    # Monday 04:00 CST = Sunday 20:00 UTC, before the weekly package sync.
+    # Actions cron is UTC-only; the `timezone` key is ignored.
+    - cron: "0 20 * * 0"
   push:
     paths:
       - ".github/workflows/update-flake.yml"
