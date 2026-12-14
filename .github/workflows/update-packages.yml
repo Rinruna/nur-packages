@@ -64,12 +64,10 @@ jobs:
           if git diff --cached --quiet; then
             echo "No package updates."
           else
-            # Author = the user who triggered the run; committer = the bot.
-            GIT_AUTHOR_NAME="${GITHUB_ACTOR}" \
-            GIT_AUTHOR_EMAIL="${GITHUB_ACTOR_ID}+${GITHUB_ACTOR}@users.noreply.github.com" \
-            GIT_COMMITTER_NAME="github-actions[bot]" \
-            GIT_COMMITTER_EMAIL="41898282+github-actions[bot]@users.noreply.github.com" \
-              git commit -m "packages: update $(date -u +%Y-%m-%d)"
+            # Both author and committer are the triggering user.
+            git config user.name "${GITHUB_ACTOR}"
+            git config user.email "${GITHUB_ACTOR_ID}+${GITHUB_ACTOR}@users.noreply.github.com"
+            git commit -m "packages: update $(date -u +%Y-%m-%d)"
             git push
           fi
 
