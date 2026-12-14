@@ -23,16 +23,16 @@
         "pinned": false,
         "src": {
             "name": null,
-            "sha256": "sha256-a4gdwDiIubuU8/o+u5qwPojn/Fo2CnjO8KtIgMpKpHU=",
+            "sha256": "sha256-CCN2EdV3mPpN1ga780JbDV4bpcQA03d48f+4tn4wUsc=",
             "type": "url",
-            "url": "https://github.com/Nexa-MC/NexaCL/releases/download/v2.0.0.alpha.33/Nexa-2.0.0.alpha.33-linux-x64.portable.tar.gz"
+            "url": "https://github.com/Nexa-MC/NexaCL/releases/download/v2.0.0.alpha.34/Nexa-2.0.0.alpha.34-linux-x64.portable.tar.gz"
         },
-        "version": "2.0.0.alpha.33"
+        "version": "2.0.0.alpha.34"
     },
     "open-orpheus": {
         "cargoLock": {
             "Cargo.lock": [
-                "sha256-O8QBjtiWhC7kfNqyxEyQL6Wkoz0_l7Tz0R8mfA6NA_o=/Cargo.lock",
+                "sha256-lx6k6mvTUv2xMzNPaQ5Maky50bcdvu+Urbxcw4PC_GY=/Cargo.lock",
                 {
                     "avs3a-0.1.0": "sha256-OcI39YMDhcBpP6Tij11rATcKtp+mVrXHsjy8gRSm3eI=",
                     "font-kit-0.14.3": "sha256-1/5w7y6XhNNg7jRZmJazM188v6vWkdYHn+94WqmJpMg=",
@@ -52,11 +52,11 @@
             "name": null,
             "owner": "YUCLing",
             "repo": "open-orpheus",
-            "rev": "v0.22.0",
-            "sha256": "sha256-O8QBjtiWhC7kfNqyxEyQL6Wkoz0/l7Tz0R8mfA6NA/o=",
+            "rev": "v0.22.2",
+            "sha256": "sha256-lx6k6mvTUv2xMzNPaQ5Maky50bcdvu+Urbxcw4PC/GY=",
             "sparseCheckout": [],
             "type": "github"
         },
-        "version": "v0.22.0"
+        "version": "v0.22.2"
     }
 }
