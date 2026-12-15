@@ -12,7 +12,7 @@ See https://nur.nix-community.org/repos/rinruna/
 | Package | x86_64-linux | aarch64-linux | aarch64-darwin |
 | --- | :---: | :---: | :---: |
 | [`blender-npr-port`](https://github.com/bb-yi/blender) | ✅ (DLSS, unfree) | ✅ | ✅ |
-| [`decky-loader`](https://github.com/SteamDeckHomebrew/decky-loader) | ✅ | — | — |
+| [`decky-loader`](https://github.com/SteamDeckHomebrew/decky-loader) | ✅ | ✅ | — |
 | [`doona-web`](https://github.com/Zakkaus/doona) | ✅ | ✅ | — |
 | [`honk-core`](https://github.com/daeuniverse/honk) | ✅ | ✅ | — |
 | [`jmcomic-qt`](https://github.com/tonquer/JMComic-qt) | ✅ | — | — |

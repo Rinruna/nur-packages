@@ -92,6 +92,9 @@ python3.pkgs.buildPythonPackage (finalAttrs: {
     homepage = "https://github.com/SteamDeckHomebrew/decky-loader";
     license = lib.licenses.gpl2Only;
     mainProgram = "decky-loader";
-    platforms = [ "x86_64-linux" ];
+    platforms = [
+      "x86_64-linux"
+      "aarch64-linux"
+    ];
   };
 })
