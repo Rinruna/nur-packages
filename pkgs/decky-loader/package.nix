@@ -88,7 +88,7 @@ python3.pkgs.buildPythonPackage (finalAttrs: {
   };
 
   meta = {
-    description = "A plugin loader for the Steam Deck";
+    description = "A plugin loader for Steam";
     homepage = "https://github.com/SteamDeckHomebrew/decky-loader";
     license = lib.licenses.gpl2Only;
     mainProgram = "decky-loader";
