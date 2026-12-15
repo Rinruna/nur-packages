@@ -12,6 +12,7 @@ See https://nur.nix-community.org/repos/rinruna/
 | Package | x86_64-linux | aarch64-linux | aarch64-darwin |
 | --- | :---: | :---: | :---: |
 | [`blender-npr-port`](https://github.com/bb-yi/blender) | ✅ (DLSS, unfree) | ✅ | ✅ |
+| [`decky-loader`](https://github.com/SteamDeckHomebrew/decky-loader) | ✅ | — | — |
 | [`doona-web`](https://github.com/Zakkaus/doona) | ✅ | ✅ | — |
 | [`honk-core`](https://github.com/daeuniverse/honk) | ✅ | ✅ | — |
 | [`jmcomic-qt`](https://github.com/tonquer/JMComic-qt) | ✅ | — | — |
@@ -20,9 +21,9 @@ See https://nur.nix-community.org/repos/rinruna/
 
 ## NixOS module
 
-The flake exports the packages as an overlay and the honk service as a module.
-The service defaults to `pkgs.honk-core`, so the overlay must be applied to the
-same `pkgs` that evaluates the module.
+The flake exports the packages as an overlay and the honk and Decky Loader
+services as modules. Both default to packages from this repository, so the
+overlay must be applied to the same `pkgs` that evaluates the modules.
 
 ### Add the flake input
 
@@ -50,12 +51,28 @@ In `configuration.nix`:
     enable = true;
     configFile = "/home/user/honk/config.dae";
   };
+
+  services.decky-loader = {
+    enable = true;
+    user = "user";
+  };
 }
 ```
 
 `configFile` is optional and defaults to `/etc/honk/config.dae`. Replace `user`
 with your username; `~` is not expanded here. The path must be absolute, and the
 file must already exist. The module does not create a configuration for you.
+
+Decky Loader injects its frontend through Steam's CEF debugging port. Enable it
+once as the user that runs Steam:
+
+```console
+$ touch ~/.steam/steam/.cef-enable-remote-debugging
+```
+
+Steam cannot disable this again without manual cleanup. Do not enable
+`jovian.decky-loader` together with `services.decky-loader`: both define the
+`decky-loader.service` unit.
 
 ### Let the module apply the overlay
 

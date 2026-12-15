@@ -8,6 +8,7 @@ in
 
 {
   blender-npr-port = pkgs.callPackage ./blender-npr-port { };
+  decky-loader = pkgs.callPackage ./decky-loader { };
   inherit doona-web;
   honk-core = pkgs.callPackage ./honk-core { inherit doona-web; };
   jmcomic-qt = pkgs.callPackage ./jmcomic-qt { sources = fetchedSrc.jmcomic-qt; };

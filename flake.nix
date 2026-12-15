@@ -71,7 +71,10 @@
       nixosModules =
         let
           modules = {
-            imports = [ ./modules/honk.nix ];
+            imports = [
+              ./modules/decky-loader.nix
+              ./modules/honk.nix
+            ];
           };
           overlay = {
             nixpkgs.overlays = [ self.overlays.default ];
