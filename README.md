@@ -22,8 +22,8 @@ See https://nur.nix-community.org/repos/rinruna/
 ## NixOS module
 
 The flake exports the packages as an overlay and the honk and Decky Loader
-services as modules. Both default to packages from this repository, so the
-overlay must be applied to the same `pkgs` that evaluates the modules.
+services as modules. Both read their package from `pkgs`, so the overlay from
+this repository must be available to the `pkgs` that evaluates the modules.
 
 ### Add the flake input
 
@@ -36,16 +36,15 @@ inputs.nur-rinruna.url = "github:Rinruna/nur-packages";
 Pass `inputs` to your configuration modules, for example with
 `specialArgs = { inherit inputs; };`.
 
-### Import the module
+### Import the modules
 
-In `configuration.nix`:
+`nixosModules.default` imports both service modules and a module that applies
+`overlays.default`, so the packages resolve even if you do not manage
+`nixpkgs.overlays` yourself:
 
 ```nix
-{ inputs, ... }:
-
 {
-  nixpkgs.overlays = [ inputs.nur-rinruna.overlays.default ];
-  imports = [ inputs.nur-rinruna.nixosModules.modules ];
+  imports = [ inputs.nur-rinruna.nixosModules.default ];
 
   services.honkCore = {
     enable = true;
@@ -58,6 +57,26 @@ In `configuration.nix`:
   };
 }
 ```
+
+If you already manage `nixpkgs.overlays`, import `nixosModules.modules` and
+apply the same overlay yourself:
+
+```nix
+{ inputs, ... }:
+
+{
+  nixpkgs.overlays = [ inputs.nur-rinruna.overlays.default ];
+  imports = [ inputs.nur-rinruna.nixosModules.modules ];
+
+  services.honkCore.enable = true;
+  services.decky-loader.enable = true;
+}
+```
+
+Do not import `nixosModules.modules` without applying the overlay:
+`pkgs.honk-core` and `pkgs.decky-loader` would be missing.
+`nixosModules.honk` is kept as a compatibility alias for
+`nixosModules.default`.
 
 `configFile` is optional and defaults to `/etc/honk/config.dae`. Replace `user`
 with your username; `~` is not expanded here. The path must be absolute, and the
@@ -73,23 +92,6 @@ $ touch ~/.steam/steam/.cef-enable-remote-debugging
 Steam cannot disable this again without manual cleanup. Do not enable
 `jovian.decky-loader` together with `services.decky-loader`: both define the
 `decky-loader.service` unit.
-
-### Let the module apply the overlay
-
-`nixosModules.default` imports `modules` and a module that applies
-`overlays.default`:
-
-```nix
-{
-  imports = [ inputs.nur-rinruna.nixosModules.default ];
-
-  services.honkCore.enable = true;
-}
-```
-
-Use this only if you do not manage `nixpkgs.overlays` yourself. Do not import
-`nixosModules.modules` without applying the overlay: `pkgs.honk-core` would be
-missing. `nixosModules.honk` is kept as a compatibility alias for `default`.
 
 ## Cachix
 
