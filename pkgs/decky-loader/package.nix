@@ -47,6 +47,13 @@ python3.pkgs.buildPythonPackage (finalAttrs: {
     cd ../backend
   '';
 
+  postPatch = ''
+    # Upstream clears env, so use the absolute interpreter on NixOS.
+    substituteInPlace backend/decky_loader/helpers.py \
+      --replace-fail 'import os' 'import os, sys' \
+      --replace-fail '"python3" if is_linux_or_mac else "python"' 'sys.executable if is_linux_or_mac else "python"'
+  '';
+
   build-system = with python3.pkgs; [
     poetry-core
     poetry-dynamic-versioning
